@@ -1,8 +1,28 @@
 # Dyktuj
 
-[**Pobierz Dyktuj dla Windows x64**](https://github.com/brudzu/Dyktuj/releases/latest/download/Dyktuj-Setup.exe) · [Opis wydania i suma kontrolna](https://github.com/brudzu/Dyktuj/releases/latest) · [English guide](README.md) · [GPLv3](LICENSE)
+[**Pobierz dla Windows x64**](https://github.com/brudzu/Dyktuj/releases/latest/download/Dyktuj-Web-Setup.exe) · [Instalator offline](https://github.com/brudzu/Dyktuj/releases/latest/download/Dyktuj-Setup.exe) · [Opis wydania i suma kontrolna](https://github.com/brudzu/Dyktuj/releases/latest) · [English guide](README.md) · [GPLv3](LICENSE)
 
 Naciśnij **Ctrl+Alt+Spacja**, podyktuj tekst po polsku lub angielsku i naciśnij skrót ponownie. Dyktuj skopiuje tekst do schowka i wklei go w aktywne pole. Nagranie przetwarza lokalnie na karcie NVIDIA za pomocą Faster Whisper.
+
+| Instalator | Plik EXE | Podczas instalacji | Po instalacji |
+| --- | ---: | ---: | ---: |
+| [**Internetowy**](https://github.com/brudzu/Dyktuj/releases/latest/download/Dyktuj-Web-Setup.exe) · [SHA-256](https://github.com/brudzu/Dyktuj/releases/latest/download/Dyktuj-Web-Setup.exe.sha256) | 3,7 MB | 659–735 MB | 1,08–1,26 GB |
+| [Offline](https://github.com/brudzu/Dyktuj/releases/latest/download/Dyktuj-Setup.exe) · [SHA-256](https://github.com/brudzu/Dyktuj/releases/latest/download/Dyktuj-Setup.exe.sha256) | 1,41 GB | Bez pobierania | 2,53 GB |
+
+Podane rozmiary dotyczą nowej instalacji bez modelu Whisper. Oba instalatory są dostępne po polsku i angielsku. Pliki nie mają podpisu cyfrowego. Wersja offline zawiera wszystkie biblioteki. Do pracy całkowicie bez internetu potrzebny jest też lokalny model.
+
+### Co pobiera instalator internetowy?
+
+Instalator sprawdza kartę graficzną i sterownik lokalnie. Przed kliknięciem **Zainstaluj** wybierz **Pokaż pliki i źródła**. Dla każdej paczki zobaczysz jej przeznaczenie, adres pobierania i sumę SHA-256. [Lista pakietów](installer/WebDependencies.json) jest częścią instalatora. Dodatkowe pliki pochodzą bezpośrednio z poniższych serwisów.
+
+- **W pliku EXE** — Dyktuj, biblioteka NAudio do nagrywania oraz biblioteki Microsoft Visual C++.
+- **Microsoft** (`builds.dotnet.microsoft.com`) — prywatne środowisko .NET 10 Desktop, jeśli brakuje zgodnej wersji w systemie.
+- **Python Software Foundation** (`www.python.org`) — Python dla silnika transkrypcji. Pozostałe instalacje Pythona pozostają bez zmian.
+- **PyPI** (`files.pythonhosted.org`) — Faster Whisper, CTranslate2, ich zależności oraz NVIDIA cuBLAS. Instalator pomija pobieranie 553 MB cuBLAS, jeśli pliki tej biblioteki w wybranym folderze Dyktuj mają zgodne sumy kontrolne.
+
+<img src="docs/setup.png" width="510" alt="Instalator internetowy z wykrytą kartą, źródłami pakietów i łączną wielkością pobierania">
+
+Instalator sprawdza sumę SHA-256 każdego archiwum przed rozpakowaniem. Nie zmienia sterowników, nie wysyła danych o sprzęcie i nie instaluje modelu Whisper. Model wybierasz w aplikacji.
 
 <p>
   <img src="docs/general.png" width="360" alt="Ustawienia mikrofonu, skrótu i automatycznego wklejania">
@@ -11,12 +31,10 @@ Naciśnij **Ctrl+Alt+Spacja**, podyktuj tekst po polsku lub angielsku i naciśni
 
 ## Instalator Windows
 
-1. Zamknij poprzednią kopię Dyktuj. Uruchom `Dyktuj-Setup.exe` i wybierz język instalatora. Potrzebujesz Windows 10 lub 11 x64, mikrofonu, karty NVIDIA z CUDA i FP16 oraz aktualnego sterownika. Zarezerwuj około 3 GB miejsca na program i dodatkowe miejsce na model.
-2. Instalator dodaje skrót w menu Start i instaluje aplikację w `%LOCALAPPDATA%\Programs\Dyktuj` dla bieżącego użytkownika. Zawiera .NET, Python i biblioteki GPU.
+1. Zamknij poprzednią kopię Dyktuj. Uruchom wybrany instalator i wybierz język instalatora. Potrzebujesz Windows 10 lub 11 x64, mikrofonu, karty NVIDIA z CUDA i FP16 oraz aktualnego sterownika. Zarezerwuj około 3 GB miejsca na program i dodatkowe miejsce na model.
+2. Instalator dodaje skrót w menu Start i instaluje aplikację w `%LOCALAPPDATA%\Programs\Dyktuj` dla bieżącego użytkownika. Przygotowuje środowisko .NET, Pythona i biblioteki GPU.
 3. Uruchom Dyktuj. Przy pierwszym starcie aplikacja otworzy **Models**. Sprawdź propozycję i wybierz **Download and save** albo **Use model**, jeśli masz już lokalną kopię. Wrócisz tu dwuklikiem ikony przy zegarze.
 4. Przy pierwszym uruchomieniu język interfejsu i dyktowania to angielski. Aby dyktować po polsku, wybierz **Transcription → Dictation language → Polish**. Aby zmienić język interfejsu, wybierz **General → Interface language → Polski**. Zapisz zmiany. Aktualizacja zachowa wcześniejsze ustawienia.
-
-Instalator zajmuje około **1,41 GB**, a zainstalowana aplikacja bez modelu Whisper około **2,53 GB**.
 
 <img src="docs/downloads.png" width="430" alt="Karta Modele z rekomendacją dla wykrytej karty NVIDIA i informacją o modelu z Buzza">
 
@@ -91,9 +109,9 @@ Zamknij Dyktuj z menu ikony przed przebudowaniem lub usunięciem aplikacji. Pole
 | `.\Uninstall.ps1` | Usuwa program, jego środowisko, skrót i autostart. Zachowuje kod, nagrania, ustawienia i modele. |
 | `.\Uninstall.ps1 -RemoveSettings` | Dodatkowo usuwa wspólne ustawienia użytkownika. |
 
-### Budowanie instalatora
+### Budowanie instalatorów
 
-Uruchom `.\Build-Setup.ps1` z PowerShell na Windows x64 z SDK .NET 10, [Inno Setup 6.7](https://jrsoftware.org/isdl.php) z polskim tłumaczeniem i pakietem Visual C++ x64 z Visual Studio. Parametry `-Compiler` i `-CrtDirectory` pozwalają wskazać ISCC.exe i folder Microsoft.VC*.CRT. Skrypt tworzy `artifacts\Dyktuj-Setup.exe` i plik z sumą SHA-256. Do wydania użyj czystego środowiska. Domyślnie skrypt tworzy je od zera. Testy pobierania bez sieci uruchom przez `dotnet run --project tests/Models.Tests.csproj`.
+Uruchom `.\Build-Setup.ps1` z PowerShell na Windows x64 z SDK .NET 10, [Inno Setup 6.7](https://jrsoftware.org/isdl.php) z polskim tłumaczeniem i pakietem Visual C++ x64 z Visual Studio. Parametry `-Compiler` i `-CrtDirectory` pozwalają wskazać ISCC.exe i folder Microsoft.VC*.CRT. Skrypt tworzy `artifacts\Dyktuj-Setup.exe` i plik z sumą SHA-256. Do wydania użyj czystego środowiska. Domyślnie skrypt tworzy je od zera. Polecenie `.\Build-Setup.ps1 -Online` tworzy `artifacts\Dyktuj-Web-Setup.exe` i jego sumę kontrolną na podstawie listy pakietów. Testy pobierania bez sieci uruchom przez `dotnet run --project tests/Models.Tests.csproj`.
 
 ## Licencja
 

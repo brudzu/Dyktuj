@@ -1,0 +1,295 @@
+[
+  {
+    "name": "dotnet-runtime",
+    "version": "10.0.15",
+    "group": "dotnet",
+    "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.15/dotnet-runtime-10.0.15-win-x64.zip",
+    "bytes": 36980907,
+    "expanded": 80675007,
+    "sha256": "c9f219ad2ec570478f4b1950ae56f88a48e76cabba75e7f54764a1d8a9009e87",
+    "reuse": []
+  },
+  {
+    "name": "windowsdesktop",
+    "version": "10.0.15",
+    "group": "dotnet",
+    "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.15/windowsdesktop-runtime-10.0.15-win-x64.zip",
+    "bytes": 39170881,
+    "expanded": 98999208,
+    "sha256": "60f6a65f98a0882deeba9ab78ac923745b420cb9c0a84b9fe47cf3ac5f61c7ed",
+    "reuse": []
+  },
+  {
+    "name": "python",
+    "version": "3.13.17",
+    "group": "python",
+    "url": "https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip",
+    "bytes": 11441267,
+    "expanded": 22640861,
+    "sha256": "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38",
+    "reuse": []
+  },
+  {
+    "name": "anyio",
+    "version": "4.16.0",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl",
+    "bytes": 134521,
+    "expanded": 553035,
+    "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+    "reuse": []
+  },
+  {
+    "name": "av",
+    "version": "19.1.0",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/6b/d0/e684dc38aa450adc3734d3fd757d331728a90cb3e14812199ab874b7ed5d/av-19.1.0-cp312-abi3-win_amd64.whl",
+    "bytes": 30079904,
+    "expanded": 83423676,
+    "sha256": "08f65c244f6101d295d0562d7fccec842322c6835559054408d5a07a47b85bd7",
+    "reuse": []
+  },
+  {
+    "name": "click",
+    "version": "8.5.1",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl",
+    "bytes": 126163,
+    "expanded": 449840,
+    "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+    "reuse": []
+  },
+  {
+    "name": "colorama",
+    "version": "0.4.6",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl",
+    "bytes": 25335,
+    "expanded": 77669,
+    "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+    "reuse": []
+  },
+  {
+    "name": "ctranslate2",
+    "version": "4.9.4",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/3e/04/62a3d7fc86f357353e3ff3e63ba22cca380a8fc3c957c912f34aff066bee/ctranslate2-4.9.4-cp313-cp313-win_amd64.whl",
+    "bytes": 23574222,
+    "expanded": 69499117,
+    "sha256": "82be3083f6f54d4c6d1facdb74438e5beb2b15898a5ccff5c8d4269e3515020f",
+    "reuse": []
+  },
+  {
+    "name": "faster-whisper",
+    "version": "1.2.1",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/05/99/49ee85903dee060d9f08297b4a342e5e0bcfca2f027a07b4ee0a38ab13f9/faster_whisper-1.2.1-py3-none-any.whl",
+    "bytes": 1118909,
+    "expanded": 1382109,
+    "sha256": "79a66ad50688c0b794dd501dc340a736992a6342f7f95e5811be60b5224a26a7",
+    "reuse": []
+  },
+  {
+    "name": "filelock",
+    "version": "4.7.0",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/98/67/9a25620cfe8714d1cbc824dfa137726f51c3f96907d03481d59dc4b9a826/filelock-4.7.0-py3-none-any.whl",
+    "bytes": 250968,
+    "expanded": 1153701,
+    "sha256": "4683ff145006a0a568ae9ebcacedab5b7c36974ff1852beb8d24eb543b68769b",
+    "reuse": []
+  },
+  {
+    "name": "flatbuffers",
+    "version": "26.12.11",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/e6/7f/bcc7654037a71c703a330be75a85a76b0b548c8d0edbfe092a662d268724/flatbuffers-26.12.11-py3-none-any.whl",
+    "bytes": 30962,
+    "expanded": 99856,
+    "sha256": "d66fbef33012bcb895eed8254f91ced8c3d5ef4ed6019ae3fe96195edd53e6b3",
+    "reuse": []
+  },
+  {
+    "name": "fsspec",
+    "version": "2026.9.0",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl",
+    "bytes": 221738,
+    "expanded": 810582,
+    "sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f",
+    "reuse": []
+  },
+  {
+    "name": "h11",
+    "version": "0.16.0",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl",
+    "bytes": 37515,
+    "expanded": 103935,
+    "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+    "reuse": []
+  },
+  {
+    "name": "hf-xet",
+    "version": "1.8.2",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/1c/6a/4339ce338aac94277456b0e9fd6dde4c5673fce39980c23c62847777b704/hf_xet-1.8.2-cp38-abi3-win_amd64.whl",
+    "bytes": 4147924,
+    "expanded": 10516183,
+    "sha256": "314b8ad7f03acfa754cbe42f4e3776da9b5f5e53ee833a5de529ed098cceaaa2",
+    "reuse": []
+  },
+  {
+    "name": "httpcore2",
+    "version": "2.18.1",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/3a/99/f09b0debe5548a1c72bda118309d664b281d463670d7afc54094e21784ab/httpcore2-2.18.1-py3-none-any.whl",
+    "bytes": 87299,
+    "expanded": 315067,
+    "sha256": "7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252",
+    "reuse": []
+  },
+  {
+    "name": "httpx2",
+    "version": "2.18.1",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/ec/bc/be583006efe6a5bd50d64d3bbbea90d2bd42a5541868eda4d13359e17d18/httpx2-2.18.1-py3-none-any.whl",
+    "bytes": 99428,
+    "expanded": 417539,
+    "sha256": "72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372",
+    "reuse": []
+  },
+  {
+    "name": "huggingface-hub",
+    "version": "2.8.0",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/3f/46/7eaf352186f0255785a32016ea418f1f8a835b660a91c2cf14af70474ed5/huggingface_hub-2.8.0-py3-none-any.whl",
+    "bytes": 874943,
+    "expanded": 3399053,
+    "sha256": "e70940e7dda7b2c49d5bfe521d380501322ba9b96c33745318ffd902793c5ad6",
+    "reuse": []
+  },
+  {
+    "name": "idna",
+    "version": "3.22",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl",
+    "bytes": 70668,
+    "expanded": 346196,
+    "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+    "reuse": []
+  },
+  {
+    "name": "numpy",
+    "version": "2.5.5",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/45/74/bb9161943fb65caf24e4bb04c788f5c7815e6cb78ac595e7f46781033c82/numpy-2.5.5-cp313-cp313-win_amd64.whl",
+    "bytes": 12573354,
+    "expanded": 41953406,
+    "sha256": "e0608d1585557b68dcb6a70a41654f7536567960afad79d91752d2863b242b68",
+    "reuse": []
+  },
+  {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.9.2.10",
+    "group": "gpu",
+    "url": "https://files.pythonhosted.org/packages/20/e2/fc9a0e985249d873150276d5afb02e39a66817fedbf1a385724393e505ed/nvidia_cublas_cu12-12.9.2.10-py3-none-win_amd64.whl",
+    "bytes": 553162896,
+    "expanded": 772197837,
+    "sha256": "623f43027d40d44ceadf0043f002bd25cf353e8f13ce90b9a87057019f560661",
+    "reuse": [
+      {
+        "file": "nvidia/cublas/bin/cublas64_12.dll",
+        "sha256": "52ce5ba0ec5327d39be6021f0f9362d2ed4d64d7206f9b5afc06398d827b8e82"
+      },
+      {
+        "file": "nvidia/cublas/bin/cublasLt64_12.dll",
+        "sha256": "71705a7cf0923f4ab034d0d2620bbfc989ff669ac3d79f868b7a7c597ca559c5"
+      },
+      {
+        "file": "nvidia/cublas/bin/nvblas64_12.dll",
+        "sha256": "f54ac264becdb8ac866cbc0cce74f1dfe0e0c1f6e60a0629f222490d210302cd"
+      }
+    ]
+  },
+  {
+    "name": "onnxruntime",
+    "version": "1.32.0",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/6f/ee/a776ccc71ba54de3739c20c7c815d9695c55db1d08e2b3c621452676c23f/onnxruntime-1.32.0-cp313-cp313-win_amd64.whl",
+    "bytes": 16697937,
+    "expanded": 50534003,
+    "sha256": "c7f9aa98036ba2a47aa041a4a8c6d0a1f7bfe1bde44c131dcd15ce334f2f148d",
+    "reuse": []
+  },
+  {
+    "name": "packaging",
+    "version": "26.4",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+    "bytes": 140049,
+    "expanded": 533676,
+    "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+    "reuse": []
+  },
+  {
+    "name": "protobuf",
+    "version": "7.37.1",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/42/58/ad17a11e101083565f338e9d21aa31bff4a10a81cbfec25f3dc6153bee11/protobuf-7.37.1-cp310-abi3-win_amd64.whl",
+    "bytes": 473735,
+    "expanded": 1750973,
+    "sha256": "95e9203bdda228df098d4edee78602d00d31939189cddebd488e2c3990834cc8",
+    "reuse": []
+  },
+  {
+    "name": "pyyaml",
+    "version": "6.0.5",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/03/5e/5d53fea63184b75c8feac06df4c6ac13b63df5210fbcd1dbc73a99e4e726/pyyaml-6.0.5-cp313-cp313-win_amd64.whl",
+    "bytes": 154876,
+    "expanded": 478085,
+    "sha256": "3070a496f8da53a60a49c809704bb9114f12ddada9eac7c5adabf7b41dd62230",
+    "reuse": []
+  },
+  {
+    "name": "tokenizers",
+    "version": "0.23.3",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/d1/6c/24f074c9a0efb98e61b20aafe6b2641922d5db24e447d5d6daffd9e17555/tokenizers-0.23.3-cp310-abi3-win_amd64.whl",
+    "bytes": 2872101,
+    "expanded": 8241663,
+    "sha256": "1f0823bb00c5fdc98e487354d54dd55a03848d61a1a0bf29a68c77f24f3b26c3",
+    "reuse": []
+  },
+  {
+    "name": "tqdm",
+    "version": "4.70.2",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/62/3b/1be88874b4a3ba59026e1eb28bf3a1e9b56641162e86cbfd38baeb3282d9/tqdm-4.70.2-py3-none-any.whl",
+    "bytes": 80326,
+    "expanded": 233672,
+    "sha256": "5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e",
+    "reuse": []
+  },
+  {
+    "name": "truststore",
+    "version": "0.10.5",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl",
+    "bytes": 19017,
+    "expanded": 63033,
+    "sha256": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c",
+    "reuse": []
+  },
+  {
+    "name": "typing-extensions",
+    "version": "4.16.0",
+    "group": "engine",
+    "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+    "bytes": 45571,
+    "expanded": 182767,
+    "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+    "reuse": []
+  }
+]

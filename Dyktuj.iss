@@ -1,4 +1,4 @@
-#ifndef Payload
+﻿#ifndef Payload
   #error Run Build-Setup.ps1 to prepare the Windows payload.
 #endif
 
@@ -16,14 +16,25 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0
+#ifdef Online
+ArchiveExtraction=full
+ShowLanguageDialog=yes
+DisableDirPage=no
+WizardSizePercent=125
+#else
 AppMutex=Local\Dyktuj.Running
+#endif
 SetupIconFile=src\Dyktuj.ico
 UninstallDisplayIcon={app}\app\Dyktuj.exe
 WizardStyle=modern
 LanguageDetectionMethod=none
 AllowNoIcons=yes
 DisableProgramGroupPage=yes
+#ifdef Online
+OutputBaseFilename=Dyktuj-Web-Setup
+#else
 OutputBaseFilename=Dyktuj-Setup
+#endif
 Compression=lzma2/fast
 SolidCompression=yes
 
@@ -40,8 +51,21 @@ Source: "licenses\NAudio.txt"; DestDir: "{app}\app\licenses"; Flags: ignoreversi
 Source: "licenses\NAudio.txt"; DestDir: "{app}\source\licenses"; Flags: ignoreversion
 Source: "docs\*.png"; DestDir: "{app}\source\docs"; Flags: ignoreversion
 Source: "tests\Models.Tests.csproj"; DestDir: "{app}\source\tests"; Flags: ignoreversion
+Source: "tests\Test-WebPackages.ps1"; DestDir: "{app}\source\tests"; Flags: ignoreversion
 Source: "tests\Program.cs"; DestDir: "{app}\source\tests"; Flags: ignoreversion
+#ifdef Online
+Source: "{#Payload}\Probe.exe"; Flags: dontcopy
+#include Payload + "\WebFiles.iss"
+Source: "installer\python313._pth"; DestDir: "{app}\runtime"; Flags: ignoreversion
+Source: "{#Payload}\crt\*.dll"; DestDir: "{app}\runtime"; Flags: ignoreversion
+#else
 Source: "{#Payload}\runtime\*"; DestDir: "{app}\runtime"; Excludes: "\Lib\site-packages\bin\*,__pycache__\*,*.pyc,.ready"; Flags: ignoreversion recursesubdirs
+#endif
+Source: "installer\Build-Web.ps1"; DestDir: "{app}\source\installer"; Flags: ignoreversion
+Source: "installer\Probe.cs"; DestDir: "{app}\source\installer"; Flags: ignoreversion
+Source: "installer\WebDependencies.json"; DestDir: "{app}\source\installer"; Flags: ignoreversion
+Source: "installer\WebWizard.iss"; DestDir: "{app}\source\installer"; Flags: ignoreversion
+Source: "installer\python313._pth"; DestDir: "{app}\source\installer"; Flags: ignoreversion
 Source: "src\*.cs"; DestDir: "{app}\source\src"; Flags: ignoreversion
 Source: "src\*.xaml"; DestDir: "{app}\source\src"; Flags: ignoreversion
 Source: "src\*.py"; DestDir: "{app}\source\src"; Flags: ignoreversion
@@ -78,3 +102,7 @@ begin
         RegDeleteValue(HKCU, Key, 'Dyktuj');
   end;
 end;
+
+#ifdef Online
+#include "installer\WebWizard.iss"
+#endif

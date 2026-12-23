@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param(
+    [switch]$Online,
     [string]$Compiler,
     [string]$CrtDirectory,
     [string]$PreparedRuntime,
@@ -29,6 +30,12 @@ $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
 $scratch = Join-Path $temp $id
 $null = New-Item -ItemType Directory -Path $scratch
 try {
+    if ($Online) {
+        if ($PreparedRuntime) { throw 'The web installer always uses the verified package manifest.' }
+        & "$root\installer\Build-Web.ps1" -Compiler $Compiler -CrtDirectory $CrtDirectory -Output $Output -Scratch $scratch -Version $version
+        return
+    }
+
     # Use a private lock file with an empty RID section. The pinned NuGet dependencies stay locked.
     $lock = Get-Content -LiteralPath "$root\src\packages.lock.json" -Raw | ConvertFrom-Json
     $tfm = $lock.dependencies.PSObject.Properties.Name | Select-Object -First 1
