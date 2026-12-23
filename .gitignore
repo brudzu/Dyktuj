@@ -1,0 +1,38 @@
+# Pliki tworzone przez instalator
+/app/
+/runtime/
+
+# Kompilacja, edytory i lokalne środowiska
+bin/
+obj/
+artifacts/
+.vs/
+.idea/
+*.user
+*.suo
+__pycache__/
+.venv/
+*.log
+.env
+.env.*
+
+# Lokalne dane aplikacji i modele
+ustawienia.json
+ustawienia.json.tmp
+Temp/
+Nagrania/
+Modele/
+models/
+transcripts/
+transkrypcje/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.srt
+*.vtt
+*.bin
+*.pt
+*.safetensors
+*.onnx
