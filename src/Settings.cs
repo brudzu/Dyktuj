@@ -12,11 +12,12 @@ internal sealed record Settings
 {
     internal static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Dyktuj");
     static readonly string FileName = Path.Combine(Home, "ustawienia.json");
+    internal static bool Configured => File.Exists(FileName);
     public string Microphone { get; init; } = "";
     public string Model { get; init; } = "";
-    public string UiLanguage { get; init; } = "pl";
+    public string UiLanguage { get; init; } = "en";
     internal Strings Text => Strings.For(UiLanguage);
-    public string Language { get; init; } = "pl";
+    public string Language { get; init; } = "en";
     public string Prompt { get; init; } = "";
     public bool Paste { get; init; } = true;
     public bool Sounds { get; init; }
@@ -36,12 +37,12 @@ internal sealed record Settings
                 if (s != null && s.Language is "pl" or "en" && s.Prompt != null && s.Microphone != null &&
                     s.Model != null && s.GpuSeconds is >= -1 and <= 86400 && s.Key != Key.None && Enum.IsDefined(s.Key) &&
                     (s.Modifiers != ModifierKeys.None || s.Key is >= Key.F1 and <= Key.F24))
-                    return s.UiLanguage is "pl" or "en" ? s : s with { UiLanguage = "pl" };
+                    return s.UiLanguage is "pl" or "en" ? s : s with { UiLanguage = "en" };
                 throw new InvalidDataException();
             }
-            catch { error = Strings.For("pl").SettingsFailed; }
+            catch { error = Strings.For("en").SettingsFailed; }
         }
-        var mic = Recorder.Devices(Strings.For("pl")).FirstOrDefault(d => d.Label.Contains("C922", StringComparison.OrdinalIgnoreCase));
+        var mic = Recorder.Devices(Strings.For("en")).FirstOrDefault(d => d.Label.Contains("C922", StringComparison.OrdinalIgnoreCase));
         return new Settings { Microphone = mic?.Id ?? "", Model = Models().FirstOrDefault()?.Id ?? "" };
     }
 
@@ -54,14 +55,27 @@ internal sealed record Settings
 
     internal static bool ValidModel(string dir) =>
         Path.IsPathFullyQualified(dir) && !dir.StartsWith(@"\\") &&
-        new[] { "config.json", "model.bin", "tokenizer.json" }.All(n => File.Exists(Path.Combine(dir, n)));
+        new[] { "config.json", "model.bin", "tokenizer.json" }.All(n => Nonempty(Path.Combine(dir, n)));
+
+    static bool Nonempty(string file)
+    {
+        try
+        {
+            // Hugging Face snapshots can be zero-length symbolic links to the actual files.
+            if (!File.Exists(file)) return false;
+            using var handle = File.OpenHandle(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return RandomAccess.GetLength(handle) > 0;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    internal static bool InBuzz(string path) => path.Contains(@"\Buzz\Buzz\Cache\", StringComparison.OrdinalIgnoreCase);
 
     internal static string ModelName(string dir)
     {
         string? group = Directory.GetParent(dir)?.Parent?.Name;
         var name = group?.StartsWith("models--") == true ? group.Split("--").Last() : Path.GetFileName(dir);
-        return name.Equals("faster-whisper-large-v3-turbo", StringComparison.OrdinalIgnoreCase)
-            ? "Large-v3-turbo" : name;
+        return ModelSpec.All.FirstOrDefault(m => name.Equals(m.DirectoryName, StringComparison.OrdinalIgnoreCase))?.Name ?? name;
     }
 
     internal static List<Choice> Models()

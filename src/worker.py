@@ -10,7 +10,7 @@ os.environ.update(
     HF_HUB_DISABLE_IMPLICIT_TOKEN="1", TRANSFORMERS_OFFLINE="1",
     TOKENIZERS_PARALLELISM="false", OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1",
 )
-english_ui = False
+english_ui = True
 
 
 # Nie przekazuj żądań sieciowych nawet w razie zmiany zachowania biblioteki.
@@ -32,7 +32,7 @@ current = None
 
 def transcribe(job):
     global model, current, english_ui
-    english_ui = job.get("uiLanguage") == "en"
+    english_ui = job.get("uiLanguage") != "pl"
     started = time.monotonic()
     folder = Path(job["model"])
     audio = Path(job["wav"])

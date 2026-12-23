@@ -1,74 +1,88 @@
 # Dyktuj
 
-[English guide](README.en.md) · [GPLv3](LICENSE)
+**Local voice dictation for Windows with Faster Whisper and NVIDIA CUDA.**
 
-Naciśnij **Ctrl+Alt+Spacja**, podyktuj tekst po polsku lub angielsku i naciśnij skrót ponownie. Dyktuj skopiuje tekst do schowka i wklei go w aktywne pole. Nagranie przetwarza lokalnie na karcie NVIDIA za pomocą Faster Whisper.
+[**Download Dyktuj for Windows x64**](https://github.com/brudzu/Dyktuj/releases/latest/download/Dyktuj-Setup.exe) · [Release notes and checksums](https://github.com/brudzu/Dyktuj/releases/latest) · [Polska instrukcja](README.pl.md) · [GPLv3](LICENSE)
+
+Press **Ctrl+Alt+Space**, speak in English or Polish, then press the shortcut again. Dyktuj copies the transcript to your clipboard and can paste it into the active text field. Your audio stays on your computer.
+
+The installer is about **1.41 GB** and the installed app uses about **2.53 GB** before you add a Whisper model. No separate Python or .NET installation is needed.
 
 <p>
-  <img src="docs/general.png" width="360" alt="Ustawienia mikrofonu, skrótu i automatycznego wklejania">
-  <img src="docs/model.png" width="360" alt="Wybór modelu, języka, czasu zwalniania pamięci GPU i słownictwa">
+  <img src="docs/general-en.png" width="360" alt="General settings including interface language and microphone">
+  <img src="docs/model-en.png" width="360" alt="Transcription settings including dictation language and GPU memory">
 </p>
 
-## Instalacja ze źródeł
+## Windows installer
 
-Potrzebujesz Windows x64, mikrofonu, karty NVIDIA z obsługą CUDA i FP16 oraz [SDK .NET 10 x64](https://dotnet.microsoft.com/download/dotnet/10.0) z pakietem .NET 10 Desktop Runtime. Transkrypcja wymaga lokalnego modelu Faster Whisper w formacie CTranslate2.
+1. Exit any running copy of Dyktuj. Run `Dyktuj-Setup.exe`. You need Windows 10 or 11 x64, a microphone, an NVIDIA GPU with CUDA and FP16, and a current driver. Allow about 3 GB for the app plus the model.
+2. Setup installs the app under `%LOCALAPPDATA%\Programs\Dyktuj` for the current user, adds a Start menu shortcut and includes .NET, Python and GPU libraries.
+3. On first launch, **Models** opens automatically. Select **Download and save** or **Use model** for an existing copy. Double-click the tray icon to return to settings.
+4. The interface and dictation language both default to English. To dictate in Polish, select **Transcription → Dictation language → Polish**. To switch the interface, select **General → Interface language → Polski**. Click **Save**. Upgrades preserve your saved choices.
 
-1. Pobierz i rozpakuj repozytorium lub sklonuj je przez Git. Otwórz PowerShell w folderze z plikiem `Install.ps1`.
-2. Uruchom poniższe polecenia. Instalator kompiluje aplikację, pobiera zależności i dodaje skrót w menu Start. Wymaga internetu i około 2,2 GiB miejsca na środowisko Pythona i biblioteki CUDA. Nie trzeba instalować Pythona osobno.
+<img src="docs/downloads-en.png" width="430" alt="Model recommendation based on detected GPU memory with an existing model from Buzz">
+
+The suggestion uses total memory on the first CUDA device, the same device used for transcription. If your GPU is busy, choose a smaller model or free up memory. If no compatible GPU or driver is detected, the app explains the problem and disables downloading.
+
+| Model | Download | Suggested from |
+| --- | ---: | ---: |
+| [Large-v3-turbo](https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo) | 1.62 GB | 5.5 GiB VRAM |
+| [Small](https://huggingface.co/Systran/faster-whisper-small) | 486 MB | 2.8 GiB VRAM |
+| [Base](https://huggingface.co/Systran/faster-whisper-base) | 148 MB | 1.8 GiB VRAM |
+| [Tiny](https://huggingface.co/Systran/faster-whisper-tiny) | 78 MB | 0.9 GiB VRAM |
+
+Only an explicit download contacts Hugging Face. Dyktuj checks each file's size and SHA-256 digest before placing the complete model in `%LOCALAPPDATA%\Dyktuj\Modele`. Interrupted downloads restart from the beginning. Audio and transcripts stay on this computer.
+
+To uninstall, exit Dyktuj and use **Windows Settings → Apps → Installed apps**. Your settings, models and recordings are preserved.
+
+## Install from source
+
+You need 64-bit Windows, a microphone, an NVIDIA GPU with CUDA and FP16 support, [the .NET 10 x64 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) with the .NET 10 Desktop Runtime, and a local Faster Whisper model in CTranslate2 format.
+
+1. Clone the repository or extract its ZIP file. Open PowerShell in the folder containing `Install.ps1`. Installation requires internet access and about 2.2 GiB for Python and CUDA dependencies, plus storage for the model. The installer builds the app and creates a Start menu shortcut.
+2. Run the following commands.
 
    ~~~powershell
    .\Install.ps1
    .\app\Dyktuj.exe --settings
    ~~~
 
-3. W zakładce **Transkrypcja** wybierz model i kliknij **Zapisz**. Jeśli masz już zgodny model w pamięci podręcznej Buzza, aplikacja powinna go wykryć. W przeciwnym razie pobierz osobno kompletny model CTranslate2 i użyj **Wybierz folder**. Wskaż katalog zawierający m.in. `model.bin`, `config.json` i `tokenizer.json`. Instalator nie pobiera modeli. Pliki `.pt` nie są obsługiwane.
+3. Select a model under **Models** or use **Transcription → Choose folder** to select a complete local CTranslate2 model containing at least `model.bin`, `config.json` and `tokenizer.json`. Single `.pt` files are unsupported. Dyktuj can also reuse models in `%LOCALAPPDATA%\Buzz\Buzz\Cache\models`. Removing a shared model in Buzz affects Dyktuj.
+4. Set the interface language under **General** and the dictation language under **Transcription**. You can choose them independently.
 
-Dyktuj wyszukuje modele w podfolderach `%LOCALAPPDATA%\Dyktuj\Modele` oraz `%LOCALAPPDATA%\Buzz\Buzz\Cache\models`. Preferuje Large-v3-turbo. Jeśli korzystasz z modelu Buzza, usunięcie go w Buzzie wpłynie też na Dyktuj.
+## Dictate
 
-## Pierwsze użycie
-
-1. W menu Start wpisz **Dyktuj** albo uruchom **app\Dyktuj.exe**. Ikona pojawi się obok zegara, czasem pod strzałką ukrytych ikon.
-2. Ustaw kursor w polu tekstowym i naciśnij **Ctrl+Alt+Spacja**. Czerwona nakładka pokazuje czas i poziom mikrofonu.
-3. Naciśnij skrót ponownie. Mikrofon się wyłączy, a nakładka pokaże **Transkrypcja w toku…**. Gdy tekst trafi do schowka, przez dwie sekundy zobaczysz potwierdzenie. Możesz od razu zacząć kolejne nagranie. Przy włączonym automatycznym wklejaniu Dyktuj wysyła **Ctrl+V** do aktywnego pola. Nie naciska Enter.
-4. Kliknij ikonę prawym przyciskiem, aby anulować, ponownie skopiować tekst, wstrzymać działanie lub wybrać **Zakończ**. Dwuklik albo ponowne uruchomienie EXE otwiera ustawienia.
+Open **Dyktuj** from the Start menu and place the cursor in a text field. Press **Ctrl+Alt+Space** to start recording. The overlay displays the duration and microphone level. Press the shortcut again to stop the microphone and transcribe.
 
 <p>
-  <img src="docs/recording.png" width="224" alt="Nagrywanie z licznikiem czasu i poziomem dźwięku">
-  <img src="docs/working.png" width="224" alt="Transkrypcja w toku">
-  <img src="docs/copied.png" width="224" alt="Gotowe. Skopiowano do schowka">
+  <img src="docs/recording.png" width="224" alt="Recording">
+  <img src="docs/working-en.png" width="224" alt="Transcribing">
+  <img src="docs/copied-en.png" width="224" alt="Done. Copied to clipboard">
 </p>
 
-Zielona ikona oznacza gotowość z wyłączonym mikrofonem, szara oznacza wstrzymanie, a pomarańczowa błąd. W razie problemu otwórz **Szczegóły błędu** z menu ikony.
+The confirmation stays on screen for two seconds. You can start another recording immediately. If you switch windows while the engine is working, paste manually with **Ctrl+V**. Some browser fields share a focus identifier. Disable **Paste automatically** if you prefer to check the destination yourself. Dyktuj never presses Enter.
 
-Po zmianie aktywnego okna podczas transkrypcji, nawet po powrocie, wklej ręcznie przez **Ctrl+V**. Dyktuj sprawdza też fokus kontrolki Windows. Pola na jednej stronie przeglądarki mogą mieć ten sam identyfikator kontrolki. W aplikacjach z uprawnieniami administratora lub nietypową obsługą skrótów użyj trybu kopiowania. W ustawieniach wyłącz wówczas **Wklejaj automatycznie**.
+Double-click the tray icon for settings. Right-click to cancel, copy the last transcript, pause, view error details or exit. Pausing releases the shortcut and the loaded model. You can also adjust **Release GPU memory** under **Transcription**. The default is one minute after transcription.
 
-## Ustawienia i prywatność
+## Privacy and local files
 
-- W zakładce **Ogólne** wybierz **Język interfejsu** → **Polski** lub **English**. Okno pokaże podgląd od razu. Po zapisaniu ustawień menu i nakładka zmienią język bez ponownego uruchamiania programu.
-- **Transkrypcja → Język dyktowania** określa język, w którym mówisz. Jest niezależny od języka interfejsu. Dyktuj zapisuje tekst w języku nagrania.
-- Domyślnie wybrany jest C922, jeśli jest dostępny. W przeciwnym razie używany jest domyślny mikrofon Windows. W razie problemu sprawdź w Windows dostęp aplikacji klasycznych do mikrofonu.
-- W zakładce **Transkrypcja** wybierz model i czas utrzymywania go w VRAM. Domyślna minuta liczy się od zakończenia transkrypcji. Dla Unreal Engine można wybrać **Od razu**. Wstrzymanie zwalnia model i skrót.
-- W polu **Słownictwo i kontekst** wpisz np. „W Unreal Engine używam Control Rig, Blueprint, Sequencera i retargetingu animacji”. Pole jest domyślnie puste.
-- Nagranie PCM mono 16 kHz zajmuje ok. 1,9 MB na minutę. Nie ma ustawionego limitu czasu. Obowiązują ograniczenia WAV, wolnego miejsca i RAM przy przetwarzaniu całego pliku.
-- W katalogu **%LOCALAPPDATA%\Dyktuj** znajdują się ustawienia i prompt w pliku ustawienia.json, tymczasowe WAV w **Temp** oraz opcjonalne nagrania w **Nagrania**. Po sukcesie plik tymczasowy jest usuwany. Po błędzie transkrypcji zostaje do odzyskania. Anulowanie i zamknięcie w trakcie pracy usuwają bieżące nagranie. Awaria zasilania może pozostawić plik w Temp.
-- Autostart, sygnały i zachowywanie WAV są początkowo wyłączone. Ostatni tekst jest przechowywany w RAM do zamknięcia aplikacji. Kopia w schowku systemowym pozostaje po zamknięciu. Dyktuj oznacza ją jako wyłączoną z historii i synchronizacji Windows. Inne programy mające dostęp do schowka mogą ją odczytać.
-- Transkrypcja działa offline, bez API i usług systemowych. Wymaga działającego GPU NVIDIA z odpowiednim sterownikiem. Nie ma automatycznego przełączania na CPU. Jeśli brakuje VRAM, zwolnij pamięć GPU przed kolejnym nagraniem.
+- Transcription runs offline. The microphone is active only during recording. There is no CPU fallback.
+- Settings and vocabulary are stored in `%LOCALAPPDATA%\Dyktuj\ustawienia.json`. Recordings are mono, 16-bit, 16 kHz WAV files.
+- Temporary recordings in `Temp` are deleted on success. A failed transcription may leave a WAV file for recovery. **Keep WAV recordings** saves audio in `Nagrania`. Cancelling or exiting during processing removes the current recording.
+- The last transcript stays in memory until you quit. Clipboard contents can remain after exit. Dyktuj requests exclusion from Windows clipboard history and sync. Other applications can still read the clipboard.
 
-## Rozwój i usuwanie
+## Rebuild or remove
 
-Interfejs w C# i WPF znajduje się w `src`. Po zakończeniu nagrywania aplikacja uruchamia `src/worker.py` w osobnym procesie. Instalator umieszcza pliki programu w `app`, a prywatne środowisko Pythona w `runtime`. Oba foldery muszą pozostać obok siebie.
+Exit Dyktuj first. Run `.\Install.ps1 -Rebuild` after source changes. Add `-NoShortcut` to leave the Start menu shortcut untouched. Keep the generated `app` and `runtime` folders together.
 
-Zamknij Dyktuj z menu ikony przed przebudowaniem lub usunięciem aplikacji. Polecenia wykonuj w PowerShell w katalogu repozytorium.
+Run `.\Uninstall.ps1` to remove the app, its runtime, shortcut and startup entry. This preserves the source, models, recordings and settings. Add `-RemoveSettings` to also delete the shared user settings.
 
-| Polecenie | Efekt |
-| --- | --- |
-| `.\Install.ps1 -Rebuild` | Ponownie kompiluje aplikację po zmianach w źródłach. |
-| `.\Install.ps1 -Rebuild -NoShortcut` | Buduje osobną kopię bez zmiany skrótu w menu Start. Obie kopie korzystają z tych samych ustawień. |
-| `.\Uninstall.ps1` | Usuwa program, jego środowisko, skrót i autostart. Zachowuje kod, nagrania, ustawienia i modele. |
-| `.\Uninstall.ps1 -RemoveSettings` | Dodatkowo usuwa wspólne ustawienia użytkownika. |
+### Build the installer
 
-## Licencja
+Run `.\Build-Setup.ps1` in PowerShell on Windows x64 with the .NET 10 SDK, [Inno Setup 6.7](https://jrsoftware.org/isdl.php) including Polish translations and the Visual C++ x64 runtime files from Visual Studio. Use `-Compiler` and `-CrtDirectory` to specify ISCC.exe and the Microsoft.VC*.CRT folder if needed. The script creates a clean runtime by default and outputs `artifacts\Dyktuj-Setup.exe` and its SHA-256 checksum. Run offline download tests with `dotnet run --project tests/Models.Tests.csproj`.
+
+## License
 
 Copyright © 2026 Bartosz Brudz
 
-Dyktuj jest wolnym oprogramowaniem. Możesz je rozpowszechniać i modyfikować na warunkach [GNU General Public License w wersji 3](LICENSE) (`GPL-3.0-only`). Program jest udostępniany bez gwarancji w zakresie dopuszczonym przez prawo. Osobno pobierane biblioteki i modele mają własne licencje.
+Dyktuj is free software. You may redistribute and modify it under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). It is provided without warranty to the extent permitted by law. Dependencies and models retain their own licenses.

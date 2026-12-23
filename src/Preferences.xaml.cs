@@ -16,7 +16,7 @@ internal partial class Preferences : Window
     ModifierKeys mods;
     Key key;
 
-    public Preferences(Settings s, Action<Settings,bool> apply)
+    public Preferences(Settings s, Action<Settings,bool> apply, bool setup = false)
     {
         InitializeComponent();
         MaxHeight = SystemParameters.WorkArea.Height;
@@ -27,8 +27,17 @@ internal partial class Preferences : Window
             DwmSetWindowAttribute(h, 20, ref dark, 4);
             DwmSetWindowAttribute(h, 19, ref dark, 4);
         };
-        GeneralTab.Checked += (_,_) => Switch(false);
-        ModelTab.Checked += (_,_) => Switch(true);
+        GeneralTab.Checked += (_,_) => Switch(General);
+        ModelTab.Checked += (_,_) => Switch(Transcription);
+        DownloadsTab.Checked += (_,_) => Switch(Downloads);
+        Catalog.SelectionChanged += (_,_) => UpdateAction();
+        Closing += (_,e) =>
+        {
+            if (download == null) return;
+            e.Cancel = true;
+            closeAfterCancel = true;
+            download.Cancel();
+        };
         key = s.Key; mods = s.Modifiers;
         durations = new[] { 0, 15, 30, 60, 180, 300, 600, 1800, -1 }.Union(new[] { s.GpuSeconds }).ToArray();
         UiLanguage.ItemsSource = new[] { "Polski", "English" };
@@ -63,9 +72,14 @@ internal partial class Preferences : Window
         Prompt.TextChanged += (_,_) => UpdateCount();
         Prompt.Text = s.Prompt;
         UpdateCount();
-        Cancel.Click += (_,_) => Close();
-        Save.Click += (_,_) =>
+        Cancel.Click += (_,_) =>
         {
+            if (download != null) download.Cancel();
+            else Close();
+        };
+        Save.Click += async (_,_) =>
+        {
+            if (DownloadsTab.IsChecked == true && !await SelectModel()) return;
             var model = (Model.SelectedItem as Choice)?.Id ?? s.Model;
             if (!Settings.ValidModel(model) && Settings.ValidModel(s.Model))
             {
@@ -84,6 +98,7 @@ internal partial class Preferences : Window
             try { apply(next, Startup.IsChecked == true); Close(); }
             catch (Exception ex) { Warning.Text = ex.Message; }
         };
+        if (setup) DownloadsTab.IsChecked = true;
     }
 
     void UpdateLanguage(string microphone, int speechIndex, int retentionIndex)
@@ -99,6 +114,8 @@ internal partial class Preferences : Window
         Retention.SelectedIndex = retentionIndex;
         EndShortcut();
         UpdateModelInfo();
+        if (detected) ShowCatalog();
+        UpdateAction();
         Warning.Text = "";
     }
 
@@ -106,7 +123,7 @@ internal partial class Preferences : Window
     {
         string path = (Model.SelectedItem as Choice)?.Id ?? "";
         ModelInfo.Text = !Settings.ValidModel(path) ? Labels.ModelMissing :
-            path.Contains(@"\Buzz\Buzz\Cache\", StringComparison.OrdinalIgnoreCase) ? Labels.BuzzCache : path;
+            Settings.InBuzz(path) ? Labels.BuzzCache : path;
         ModelInfo.ToolTip = path;
     }
 
@@ -116,11 +133,13 @@ internal partial class Preferences : Window
         Hint.Visibility = Prompt.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    void Switch(bool speech)
+    void Switch(FrameworkElement tab)
     {
-        General.Visibility = speech ? Visibility.Collapsed : Visibility.Visible;
-        Transcription.Visibility = speech ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var panel in new[] { General, Transcription, Downloads })
+            panel.Visibility = panel == tab ? Visibility.Visible : Visibility.Collapsed;
         Warning.Text = ""; Scroller.ScrollToHome();
+        if (tab == Downloads) CheckGpu();
+        UpdateAction();
     }
 
     void EndShortcut()

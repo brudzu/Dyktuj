@@ -18,6 +18,7 @@ internal static class Program
     {
         using var signal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Dyktuj.ShowSettings", out bool first);
         if (!first) { signal.Set(); return; }
+        using var running = new Mutex(false, @"Local\Dyktuj.Running");
         System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         using var tray = new Tray();
@@ -26,7 +27,7 @@ internal static class Program
         app.SessionEnding += (_,_) => tray.Dispose();
         try
         {
-            if (args.Contains("--settings")) app.Dispatcher.BeginInvoke(tray.ShowSettings);
+            if (tray.NeedsModelSetup || args.Contains("--settings")) app.Dispatcher.BeginInvoke(tray.ShowSettings);
             app.Run();
         }
         finally { wait.Unregister(null); }
@@ -53,6 +54,8 @@ internal sealed class Tray : IDisposable
     PasteTarget? target;
     int generation;
     bool closed;
+
+    internal bool NeedsModelSetup => !Settings.Configured || !Settings.ValidModel(settings.Model);
 
     public Tray()
     {
@@ -101,7 +104,7 @@ internal sealed class Tray : IDisposable
         try
         {
             hotkey.Register(settings);
-            if (!Settings.ValidModel(settings.Model)) throw new InvalidOperationException(Labels.ChooseModel);
+            if (!Settings.ValidModel(settings.Model)) { error = Labels.ChooseModel; Set(Mode.Error); }
             if (warning != null) Notify(warning, true);
         }
         catch (Exception ex) { Fail(ex.Message); }
@@ -152,7 +155,7 @@ internal sealed class Tray : IDisposable
     {
         if (closed || mode is Mode.Recording or Mode.Working) return;
         if (dialog != null) { dialog.WindowState = WindowState.Normal; dialog.Activate(); return; }
-        dialog = new Preferences(settings, Apply);
+        dialog = new Preferences(settings, Apply, NeedsModelSetup);
         dialog.Closed += (_, _) => dialog = null;
         dialog.Show();
         dialog.Activate();
@@ -196,7 +199,7 @@ internal sealed class Tray : IDisposable
             return;
         }
         panel?.Close();
-        if (!Settings.ValidModel(settings.Model)) { Fail(Labels.ChooseModel); return; }
+        if (!Settings.ValidModel(settings.Model)) { ShowSettings(); return; }
         try
         {
             var dir = Path.Combine(Settings.Home, settings.KeepAudio ? "Nagrania" : "Temp");

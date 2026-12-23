@@ -32,6 +32,7 @@
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value=".45"/></Trigger>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".83"/></Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Mint}"/></Trigger>
                     </ControlTemplate.Triggers>
@@ -136,9 +137,10 @@
             <TextBlock Text="Dyktuj" VerticalAlignment="Center" FontSize="27" FontWeight="SemiBold"/>
         </DockPanel>
         <Border Grid.Row="1" Background="#1B2027" CornerRadius="10" Padding="4" Margin="0,18,0,18">
-            <UniformGrid Columns="2">
+            <UniformGrid Columns="3" Name="Tabs">
                 <RadioButton x:Name="GeneralTab" Content="{Binding General}" IsChecked="True"/>
                 <RadioButton x:Name="ModelTab" Content="{Binding Transcription}"/>
+                <RadioButton x:Name="DownloadsTab" Content="{Binding Models}"/>
             </UniformGrid>
         </Border>
         <ScrollViewer Grid.Row="2" x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -170,6 +172,60 @@
                         <TextBlock Text="{Binding KeepAudio}"/>
                         <TextBlock Style="{StaticResource Note}" Text="{Binding KeepNote}"/>
                     </StackPanel></CheckBox>
+                </StackPanel>
+                <StackPanel x:Name="Downloads" Visibility="Collapsed">
+                    <TextBlock Text="{Binding ModelsTitle}" FontSize="19" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="GpuName" Foreground="{StaticResource Mint}" Margin="0,8,0,0" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="GpuAdvice" Style="{StaticResource Note}" Margin="0,3,0,14"/>
+                    <ListBox x:Name="Catalog" Background="Transparent" BorderThickness="0" Padding="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                             AutomationProperties.Name="{Binding ModelsTitle}">
+                        <ListBox.Template>
+                            <ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate>
+                        </ListBox.Template>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Template">
+                                    <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                                        <Border Name="Row" Background="{StaticResource Card}" BorderBrush="#343D4B"
+                                                BorderThickness="1" CornerRadius="9" Padding="13,9" Margin="0,0,0,7">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#8996A8"/></Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Mint}"/>
+                                                <Setter TargetName="Row" Property="Background" Value="#183129"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate></Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0">
+                                        <TextBlock Text="{Binding Size}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Source}" HorizontalAlignment="Right" Foreground="{StaticResource Mint}" FontSize="12"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Spec.Name}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Badge}" Foreground="{StaticResource Mint}" Margin="10,1,0,0" FontSize="12"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Note}" Style="{StaticResource Note}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Name="DownloadNote" Style="{StaticResource Note}" Margin="0,6,0,0"/>
+                    <ProgressBar Name="DownloadProgress" Visibility="Collapsed" Height="6" Margin="0,9,0,0"
+                                 Foreground="{StaticResource Mint}" Background="#343D4B" BorderThickness="0"
+                                 AutomationProperties.Name="{Binding DownloadSave}"/>
                 </StackPanel>
                 <StackPanel x:Name="Transcription" Visibility="Collapsed">
                     <TextBlock Text="{Binding ModelLabel}" Style="{StaticResource Label}"/>
@@ -210,7 +266,7 @@
             <DockPanel>
                 <Button DockPanel.Dock="Right" Name="Save" Content="{Binding Save}" FontWeight="SemiBold" MinWidth="99" Background="{StaticResource Mint}" Foreground="#10241C" BorderBrush="{StaticResource Mint}"/>
                 <Button DockPanel.Dock="Right" Name="Cancel" Content="{Binding Cancel}" Margin="0,0,10,0" IsCancel="True"/>
-                <TextBlock Text="CUDA  ·  FP16" VerticalAlignment="Center" Style="{StaticResource Note}"/>
+                <TextBlock x:Name="Footer" Text="CUDA  ·  FP16" VerticalAlignment="Center" Style="{StaticResource Note}"/>
             </DockPanel>
         </Border>
     </Grid>
