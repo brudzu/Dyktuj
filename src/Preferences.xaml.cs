@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -11,6 +10,8 @@ namespace Dyktuj;
 
 internal partial class Preferences : Window
 {
+    readonly int[] durations;
+    Strings Labels => (Strings)DataContext;
     bool listening;
     ModifierKeys mods;
     Key key;
@@ -28,43 +29,30 @@ internal partial class Preferences : Window
         };
         GeneralTab.Checked += (_,_) => Switch(false);
         ModelTab.Checked += (_,_) => Switch(true);
-        var devices = Recorder.Devices();
-        if (!devices.Any(m => m.Id == s.Microphone)) devices.Add(new(s.Microphone, "Odłączony mikrofon"));
-        Mic.ItemsSource = devices;
-        Mic.SelectedItem = devices.First(d => d.Id == s.Microphone);
         key = s.Key; mods = s.Modifiers;
-        Shortcut.Content = Settings.Shortcut(mods, key);
-        Shortcut.Click += (_,_) => { Shortcut.Focus(); listening = true; Shortcut.Content = "Naciśnij skrót…"; };
+        durations = new[] { 0, 15, 30, 60, 180, 300, 600, 1800, -1 }.Union(new[] { s.GpuSeconds }).ToArray();
+        UiLanguage.ItemsSource = new[] { "Polski", "English" };
+        UiLanguage.SelectedIndex = s.UiLanguage == "en" ? 1 : 0;
+        UpdateLanguage(s.Microphone, s.Language == "en" ? 1 : 0, Array.IndexOf(durations, s.GpuSeconds));
+        UiLanguage.SelectionChanged += (_,_) =>
+            UpdateLanguage(((Choice)Mic.SelectedItem).Id, SpeechLanguage.SelectedIndex, Retention.SelectedIndex);
+        Shortcut.Click += (_,_) => { Shortcut.Focus(); listening = true; Shortcut.Content = Labels.PressShortcut; };
         Shortcut.LostKeyboardFocus += (_,_) => EndShortcut();
         PreviewKeyDown += ReadKey;
         Sounds.IsChecked = s.Sounds; Paste.IsChecked = s.Paste; Keep.IsChecked = s.KeepAudio;
         Startup.IsChecked = Settings.Startup;
-        SpeechLanguage.ItemsSource = new[] { "Polski", "Angielski" };
-        SpeechLanguage.SelectedIndex = s.Language == "pl" ? 0 : 1;
-        var times = new Dictionary<int,string> { [0]="Od razu", [15]="Po 15 sekundach", [30]="Po 30 sekundach",
-            [60]="Po minucie", [180]="Po 3 minutach", [300]="Po 5 minutach", [600]="Po 10 minutach",
-            [1800]="Po 30 minutach", [-1]="Przy zamknięciu" };
-        times.TryAdd(s.GpuSeconds, $"Po {s.GpuSeconds} s");
-        Retention.ItemsSource = times.Values;
-        Retention.SelectedItem = times[s.GpuSeconds];
         var models = Settings.Models();
         if (s.Model.Length > 0 && !models.Any(m => m.Id == s.Model)) models.Add(new(s.Model, Settings.ModelName(s.Model)));
-        Model.SelectionChanged += (_,_) =>
-        {
-            string path = (Model.SelectedItem as Choice)?.Id ?? "";
-            ModelInfo.Text = !Settings.ValidModel(path) ? "Brak plików modelu. Wskaż lokalny folder CTranslate2." :
-                path.Contains(@"\Buzz\Buzz\Cache\", StringComparison.OrdinalIgnoreCase) ? "Pamięć podręczna Buzza  ·  tylko odczyt" : path;
-            ModelInfo.ToolTip = path;
-        };
+        Model.SelectionChanged += (_,_) => UpdateModelInfo();
         foreach (var m in models) Model.Items.Add(m);
         Model.SelectedItem = models.FirstOrDefault(m => m.Id == s.Model) ?? models.FirstOrDefault();
         Browse.Click += (_,_) =>
         {
-            var picker = new OpenFolderDialog { Title = "Wybierz folder z model.bin i tokenizer.json" };
+            var picker = new OpenFolderDialog { Title = Labels.FolderTitle };
             if (picker.ShowDialog(this) != true) return;
             if (!Settings.ValidModel(picker.FolderName))
             {
-                Warning.Text = "Wymagany jest folder z model.bin, config.json i tokenizer.json.";
+                Warning.Text = Labels.InvalidFolder;
                 return;
             }
             Warning.Text = "";
@@ -78,22 +66,48 @@ internal partial class Preferences : Window
         Cancel.Click += (_,_) => Close();
         Save.Click += (_,_) =>
         {
-            if (Model.SelectedItem is not Choice selected || !Settings.ValidModel(selected.Id))
+            var model = (Model.SelectedItem as Choice)?.Id ?? s.Model;
+            if (!Settings.ValidModel(model) && Settings.ValidModel(s.Model))
             {
                 ModelTab.IsChecked = true;
-                Warning.Text = "Wskaż dostępny model Faster Whisper.";
+                Warning.Text = Labels.ModelRequired;
                 return;
             }
             var next = s with
             {
                 Key = key, Modifiers = mods, Microphone = ((Choice)Mic.SelectedItem).Id,
                 Paste = Paste.IsChecked == true, Sounds = Sounds.IsChecked == true, KeepAudio = Keep.IsChecked == true,
-                Prompt = Prompt.Text.Trim(), Language = SpeechLanguage.SelectedIndex == 1 ? "en" : "pl", Model = selected.Id,
-                GpuSeconds = times.First(t => t.Value == (string)Retention.SelectedItem).Key
+                UiLanguage = UiLanguage.SelectedIndex == 1 ? "en" : "pl",
+                Prompt = Prompt.Text.Trim(), Language = SpeechLanguage.SelectedIndex == 1 ? "en" : "pl", Model = model,
+                GpuSeconds = durations[Retention.SelectedIndex]
             };
             try { apply(next, Startup.IsChecked == true); Close(); }
             catch (Exception ex) { Warning.Text = ex.Message; }
         };
+    }
+
+    void UpdateLanguage(string microphone, int speechIndex, int retentionIndex)
+    {
+        DataContext = Strings.For(UiLanguage.SelectedIndex == 1 ? "en" : "pl");
+        var devices = Recorder.Devices(Labels);
+        if (!devices.Any(m => m.Id == microphone)) devices.Add(new(microphone, Labels.MissingMic));
+        Mic.ItemsSource = devices;
+        Mic.SelectedItem = devices.First(d => d.Id == microphone);
+        SpeechLanguage.ItemsSource = new[] { Labels.Polish, Labels.English };
+        SpeechLanguage.SelectedIndex = speechIndex;
+        Retention.ItemsSource = durations.Select(Labels.ReleaseAfter).ToArray();
+        Retention.SelectedIndex = retentionIndex;
+        EndShortcut();
+        UpdateModelInfo();
+        Warning.Text = "";
+    }
+
+    void UpdateModelInfo()
+    {
+        string path = (Model.SelectedItem as Choice)?.Id ?? "";
+        ModelInfo.Text = !Settings.ValidModel(path) ? Labels.ModelMissing :
+            path.Contains(@"\Buzz\Buzz\Cache\", StringComparison.OrdinalIgnoreCase) ? Labels.BuzzCache : path;
+        ModelInfo.ToolTip = path;
     }
 
     void UpdateCount()
@@ -112,7 +126,7 @@ internal partial class Preferences : Window
     void EndShortcut()
     {
         listening = false;
-        Shortcut.Content = Settings.Shortcut(mods, key);
+        Shortcut.Content = Labels.Shortcut(mods, key);
     }
 
     void ReadKey(object sender, KeyEventArgs e)
@@ -123,7 +137,7 @@ internal partial class Preferences : Window
         if (k == Key.Escape) { EndShortcut(); return; }
         if (k is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin) return;
         if (k == Key.None || k == Key.Return || (Keyboard.Modifiers == ModifierKeys.None && k is not (>= Key.F1 and <= Key.F24)))
-        { Warning.Text = "Użyj klawisza z Ctrl, Alt, Shift, Win lub wybierz F1–F24."; return; }
+        { Warning.Text = Labels.InvalidShortcut; return; }
         mods = Keyboard.Modifiers; key = k;
         Warning.Text = "";
         EndShortcut();

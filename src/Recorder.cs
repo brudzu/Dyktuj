@@ -16,9 +16,9 @@ internal sealed class Recorder : IDisposable
     public float Level => level;
     public event Action<Exception?>? Finished;
 
-    internal static List<Choice> Devices()
+    internal static List<Choice> Devices(Strings text)
     {
-        var list = new List<Choice> { new("", "Domyślny mikrofon systemowy") };
+        var list = new List<Choice> { new("", text.DefaultMic) };
         try
         {
             using var enumerator = new MMDeviceEnumerator();
@@ -29,11 +29,12 @@ internal sealed class Recorder : IDisposable
         return list;
     }
 
-    public void Start(string id, string path)
+    public void Start(Settings settings, string path)
     {
         using var e = new MMDeviceEnumerator();
+        var id = settings.Microphone;
         device = id == "" ? e.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Multimedia) : e.GetDevice(id);
-        if (device.State != DeviceState.Active) throw new InvalidOperationException("Wybrany mikrofon jest odłączony.");
+        if (device.State != DeviceState.Active) throw new InvalidOperationException(settings.Text.MicDisconnected);
         // Windows wykonuje konwersję formatu w trybie współdzielonym.
         input = new WasapiCapture(device, true, 80) { WaveFormat = new WaveFormat(16000, 16, 1) };
         writer = new WaveFileWriter(path, input.WaveFormat);

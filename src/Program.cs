@@ -43,6 +43,7 @@ internal sealed class Tray : IDisposable
     readonly Dispatcher ui = Dispatcher.CurrentDispatcher;
     readonly Forms.ToolStripMenuItem toggle, cancel, copy, pause, prefs, startup, errorItem;
     Settings settings;
+    Strings Labels => settings.Text;
     Mode mode;
     string last = "", error = "";
     string? wav;
@@ -58,37 +59,35 @@ internal sealed class Tray : IDisposable
         settings = Settings.Load(out var warning);
         hotkey = new Hotkey(Toggle);
         hotkey.CloseRequested += () => ui.BeginInvoke(Exit);
-        Forms.ToolStripMenuItem Add(string label, Action click)
+        Forms.ToolStripMenuItem Add(Func<string> label, Action click)
         {
-            var item = new Forms.ToolStripMenuItem(label) { Padding = new Forms.Padding(3,6,14,6) };
+            var item = new Forms.ToolStripMenuItem(label()) { Padding = new Forms.Padding(3,6,14,6) };
+            menu.Opening += (_, _) => item.Text = label();
             item.Click += (_,_) => click();
             menu.Items.Add(item);
             return item;
         }
-        toggle = Add("Rozpocznij nagrywanie", Toggle);
-        cancel = Add("Anuluj", Cancel);
-        copy = Add("Kopiuj ostatnią transkrypcję", CopyLast);
+        toggle = Add(() => mode == Mode.Recording ? Labels.StopRecording : Labels.StartRecording, Toggle);
+        cancel = Add(() => mode == Mode.Working ? Labels.CancelTranscription : Labels.CancelRecording, Cancel);
+        copy = Add(() => Labels.CopyLast, CopyLast);
         menu.Items.Add(new Forms.ToolStripSeparator());
-        pause = Add("Wstrzymaj", Pause);
-        prefs = Add("Ustawienia", ShowSettings);
-        startup = Add("Uruchamiaj z Windowsem", () =>
+        pause = Add(() => mode == Mode.Paused ? Labels.Resume : Labels.Pause, Pause);
+        prefs = Add(() => Labels.Settings, ShowSettings);
+        startup = Add(() => Labels.Startup, () =>
         {
             try { Settings.Startup = !Settings.Startup; }
             catch (Exception ex) { Notify(ex.Message, true); }
         });
-        errorItem = Add("Szczegóły błędu", () => MessageBox.Show(error, "Dyktuj", MessageBoxButton.OK, MessageBoxImage.Warning));
+        errorItem = Add(() => Labels.ErrorDetails, () => MessageBox.Show(error, "Dyktuj", MessageBoxButton.OK, MessageBoxImage.Warning));
         menu.Items.Add(new Forms.ToolStripSeparator());
-        Add("Zakończ", Exit);
+        Add(() => Labels.Exit, Exit);
         menu.Opening += (_, _) =>
         {
             bool busy = mode is Mode.Recording or Mode.Working;
-            toggle.Text = mode == Mode.Recording ? "Zatrzymaj nagrywanie" : "Rozpocznij nagrywanie";
-            toggle.ShortcutKeyDisplayString = Settings.Shortcut(settings.Modifiers, settings.Key);
+            toggle.ShortcutKeyDisplayString = Labels.Shortcut(settings.Modifiers, settings.Key);
             toggle.Enabled = mode is not (Mode.Paused or Mode.Working) && dialog == null;
-            cancel.Text = mode == Mode.Working ? "Anuluj transkrypcję" : "Anuluj nagrywanie";
             cancel.Enabled = busy;
             copy.Enabled = last.Length > 0 && !busy;
-            pause.Text = mode == Mode.Paused ? "Wznów" : "Wstrzymaj";
             prefs.Enabled = !busy;
             pause.Enabled = !busy && dialog == null;
             startup.Checked = Settings.Startup;
@@ -102,7 +101,7 @@ internal sealed class Tray : IDisposable
         try
         {
             hotkey.Register(settings);
-            if (!Settings.ValidModel(settings.Model)) throw new InvalidOperationException("Wybierz model w ustawieniach.");
+            if (!Settings.ValidModel(settings.Model)) throw new InvalidOperationException(Labels.ChooseModel);
             if (warning != null) Notify(warning, true);
         }
         catch (Exception ex) { Fail(ex.Message); }
@@ -120,10 +119,10 @@ internal sealed class Tray : IDisposable
         icon.Icon = icons[(int)mode];
         string label = mode switch
         {
-            Mode.Recording => "Nagrywam", Mode.Working => "Transkrypcja", Mode.Paused => "Wstrzymano",
-            Mode.Error => "Błąd · szczegóły w menu", _ => "Gotowy · mikrofon wyłączony"
+            Mode.Recording => Labels.Recording, Mode.Working => Labels.Transcription, Mode.Paused => Labels.Paused,
+            Mode.Error => Labels.TrayError, _ => Labels.Ready
         };
-        icon.Text = $"Dyktuj · {label}\n{Settings.Shortcut(settings.Modifiers, settings.Key)}";
+        icon.Text = $"Dyktuj · {label}\n{Labels.Shortcut(settings.Modifiers, settings.Key)}";
     }
 
     void Notify(string message, bool problem = false)
@@ -177,7 +176,8 @@ internal sealed class Tray : IDisposable
         }
         if (settings.Model != next.Model || settings.GpuSeconds != next.GpuSeconds) engine.Release();
         settings = next;
-        Set(mode == Mode.Paused ? mode : Mode.Ready);
+        if (mode != Mode.Paused && !Settings.ValidModel(settings.Model)) Fail(Labels.ChooseModel);
+        else Set(mode == Mode.Paused ? mode : Mode.Ready);
     }
 
     void Toggle()
@@ -189,12 +189,14 @@ internal sealed class Tray : IDisposable
             {
                 target = settings.Paste ? new PasteTarget() : null;
                 Set(Mode.Working);
+                panel?.Transcribing(Labels.Transcribing);
                 recorder!.Stop();
             }
             catch (Exception ex) { Cancel(); Fail(ex.Message); }
             return;
         }
-        if (!Settings.ValidModel(settings.Model)) { Fail("Wybierz model w ustawieniach."); return; }
+        panel?.Close();
+        if (!Settings.ValidModel(settings.Model)) { Fail(Labels.ChooseModel); return; }
         try
         {
             var dir = Path.Combine(Settings.Home, settings.KeepAudio ? "Nagrania" : "Temp");
@@ -202,22 +204,22 @@ internal sealed class Tray : IDisposable
             wav = Path.Combine(dir, $"Dyktuj-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.wav");
             var rec = recorder = new Recorder();
             rec.Finished += ex => ui.BeginInvoke(() => Stopped(rec, ex));
-            rec.Start(settings.Microphone, wav);
+            rec.Start(settings, wav);
             Set(Mode.Recording);
             panel = new Overlay(rec);
+            panel.Closed += (sender, _) => { if (panel == sender) panel = null; };
             panel.Show();
             if (settings.Sounds) SystemSounds.Asterisk.Play();
         }
         catch (Exception ex)
         {
             Cancel();
-            Fail("Nie udało się rozpocząć nagrywania. Sprawdź mikrofon i uprawnienia Windows.\n" + ex.Message);
+            Fail(Labels.StartFailed + "\n" + ex.Message);
         }
     }
 
     void CloseRecorder()
     {
-        panel?.Close(); panel = null;
         var rec = recorder; recorder = null;
         rec?.Dispose();
     }
@@ -231,11 +233,11 @@ internal sealed class Tray : IDisposable
             CloseRecorder();
             if (settings.Sounds) SystemSounds.Beep.Play();
             if (ex != null) throw ex;
-            if (mode != Mode.Working) throw new IOException("Mikrofon przerwał nagrywanie.");
+            if (mode != Mode.Working) throw new IOException(Labels.RecordingInterrupted);
             if (new FileInfo(wav!).Length < 1000)
             {
                 FinishAudio(false);
-                Notify("Nagranie było zbyt krótkie.");
+                panel?.Finish(Labels.TooShort, Labels.Unchanged, warning: true);
                 Set(Mode.Ready);
                 return;
             }
@@ -245,20 +247,27 @@ internal sealed class Tray : IDisposable
             if (text.Length != 0)
             {
                 last = text;
-                uint version = await LocalClipboard.Copy(hotkey.Handle, text, () => ticket == generation && !closed);
+                uint version = await LocalClipboard.Copy(hotkey.Handle, text, Labels, () => ticket == generation && !closed);
                 await Dispatcher.Yield(DispatcherPriority.Background);
                 if (ticket != generation || closed) return;
-                if (target != null && !target.TryPaste(version)) Notify("Tekst skopiowany. Wklej go ręcznie za pomocą Ctrl+V.");
+                if (version != 0 && LocalClipboard.Version() != version)
+                    panel?.Finish(Labels.ClipboardChanged, Labels.CopyAgain, warning: true);
+                else
+                {
+                    bool manual = target != null && !target.TryPaste(version);
+                    panel?.Finish(manual ? Labels.PasteManually : Labels.Done, Labels.Copied);
+                }
             }
-            else Notify("Nie wykryto mowy. Schowek pozostał bez zmian.");
+            else panel?.Finish(Labels.NoSpeech, Labels.Unchanged, warning: true);
             Set(Mode.Ready);
         }
         catch (Exception failure)
         {
             if (ticket != generation || closed) return;
             engine.Release();
+            panel?.Finish(Labels.Failed, Labels.SeeMenu, warning: true);
             string details = failure.Message;
-            if (wav != null && File.Exists(wav)) details = $"Zachowano WAV. Ścieżka w menu „Szczegóły błędu”.\n{details}\n\n{wav}";
+            if (wav != null && File.Exists(wav)) details = $"{Labels.SavedRecording}\n{details}\n\n{wav}";
             wav = null;
             Fail(details);
         }
@@ -271,7 +280,7 @@ internal sealed class Tray : IDisposable
     async void CopyLast()
     {
         if (last.Length == 0) return;
-        try { await LocalClipboard.Copy(hotkey.Handle, last, () => !closed); }
+        try { await LocalClipboard.Copy(hotkey.Handle, last, Labels, () => !closed); }
         catch (Exception ex) { Notify(ex.Message, true); }
     }
 
@@ -280,7 +289,7 @@ internal sealed class Tray : IDisposable
         if (wav != null && (cancelled || !settings.KeepAudio))
         {
             try { File.Delete(wav); }
-            catch (Exception ex) { Notify($"Nie udało się usunąć WAV: {ex.Message}", true); }
+            catch (Exception ex) { Notify($"{Labels.DeleteFailed}: {ex.Message}", true); }
         }
         wav = null;
     }
@@ -288,6 +297,7 @@ internal sealed class Tray : IDisposable
     void Cancel()
     {
         ++generation;
+        panel?.Close();
         target?.Dispose(); target = null;
         try { CloseRecorder(); }
         catch (Exception ex) { Notify(ex.Message, true); }

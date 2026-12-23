@@ -29,7 +29,7 @@ internal sealed class Hotkey : IDisposable
     {
         int id = active == 1 ? 2 : 1;
         if (!RegisterHotKey(Handle, id, (uint)s.Modifiers | 0x4000, (uint)KeyInterop.VirtualKeyFromKey(s.Key)))
-            throw new InvalidOperationException("Skrót jest zajęty lub niedostępny. Wybierz inny w ustawieniach.");
+            throw new InvalidOperationException(s.Text.ShortcutBusy);
         if (active != 0) UnregisterHotKey(Handle, active);
         active = id;
     }
@@ -104,7 +104,7 @@ internal sealed class PasteTarget : IDisposable
 internal static class LocalClipboard
 {
     // Prywatne formaty Windows wykluczają tekst z historii i synchronizacji schowka.
-    public static async Task<uint> Copy(nint owner, string text, Func<bool> valid)
+    public static async Task<uint> Copy(nint owner, string text, Strings labels, Func<bool> valid)
     {
         for (int i = 0; i < 12 && valid(); i++)
         {
@@ -122,7 +122,7 @@ internal static class LocalClipboard
             }
             await Task.Delay(35);
         }
-        throw new InvalidOperationException("Schowek jest zajęty. Wybierz „Kopiuj ostatnią transkrypcję”.");
+        throw new InvalidOperationException(labels.ClipboardBusy);
     }
 
     static void Put(uint format, byte[] bytes)

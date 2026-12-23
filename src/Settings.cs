@@ -14,6 +14,8 @@ internal sealed record Settings
     static readonly string FileName = Path.Combine(Home, "ustawienia.json");
     public string Microphone { get; init; } = "";
     public string Model { get; init; } = "";
+    public string UiLanguage { get; init; } = "pl";
+    internal Strings Text => Strings.For(UiLanguage);
     public string Language { get; init; } = "pl";
     public string Prompt { get; init; } = "";
     public bool Paste { get; init; } = true;
@@ -22,17 +24,6 @@ internal sealed record Settings
     public int GpuSeconds { get; init; } = 60;
     public ModifierKeys Modifiers { get; init; } = ModifierKeys.Control | ModifierKeys.Alt;
     public Key Key { get; init; } = Key.Space;
-
-    internal static string Shortcut(ModifierKeys m, Key key)
-    {
-        var parts = new List<string>();
-        if (m.HasFlag(ModifierKeys.Control)) parts.Add("Ctrl");
-        if (m.HasFlag(ModifierKeys.Alt)) parts.Add("Alt");
-        if (m.HasFlag(ModifierKeys.Shift)) parts.Add("Shift");
-        if (m.HasFlag(ModifierKeys.Windows)) parts.Add("Win");
-        parts.Add(key == Key.Space ? "Spacja" : key is >= Key.D0 and <= Key.D9 ? (key-Key.D0).ToString() : key.ToString());
-        return string.Join(" + ", parts);
-    }
 
     internal static Settings Load(out string? error)
     {
@@ -44,12 +35,13 @@ internal sealed record Settings
                 var s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FileName));
                 if (s != null && s.Language is "pl" or "en" && s.Prompt != null && s.Microphone != null &&
                     s.Model != null && s.GpuSeconds is >= -1 and <= 86400 && s.Key != Key.None && Enum.IsDefined(s.Key) &&
-                    (s.Modifiers != ModifierKeys.None || s.Key is >= Key.F1 and <= Key.F24)) return s;
+                    (s.Modifiers != ModifierKeys.None || s.Key is >= Key.F1 and <= Key.F24))
+                    return s.UiLanguage is "pl" or "en" ? s : s with { UiLanguage = "pl" };
                 throw new InvalidDataException();
             }
-            catch { error = "Nie udało się odczytać ustawień. Używam wartości domyślnych."; }
+            catch { error = Strings.For("pl").SettingsFailed; }
         }
-        var mic = Recorder.Devices().FirstOrDefault(d => d.Label.Contains("C922", StringComparison.OrdinalIgnoreCase));
+        var mic = Recorder.Devices(Strings.For("pl")).FirstOrDefault(d => d.Label.Contains("C922", StringComparison.OrdinalIgnoreCase));
         return new Settings { Microphone = mic?.Id ?? "", Model = Models().FirstOrDefault()?.Id ?? "" };
     }
 

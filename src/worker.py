@@ -10,10 +10,13 @@ os.environ.update(
     HF_HUB_DISABLE_IMPLICIT_TOKEN="1", TRANSFORMERS_OFFLINE="1",
     TOKENIZERS_PARALLELISM="false", OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1",
 )
+english_ui = False
+
+
 # Nie przekazuj żądań sieciowych nawet w razie zmiany zachowania biblioteki.
 def offline(event, args):
     if event in ("socket.connect", "socket.getaddrinfo", "socket.sendto", "socket.bind"):
-        raise PermissionError("Dyktuj działa wyłącznie lokalnie.")
+        raise PermissionError("Dyktuj works offline only." if english_ui else "Dyktuj działa wyłącznie lokalnie.")
 
 
 sys.addaudithook(offline)
@@ -28,15 +31,19 @@ current = None
 
 
 def transcribe(job):
-    global model, current
+    global model, current, english_ui
+    english_ui = job.get("uiLanguage") == "en"
     started = time.monotonic()
     folder = Path(job["model"])
     audio = Path(job["wav"])
     for path in (audio, folder / "model.bin", folder / "config.json", folder / "tokenizer.json"):
         if not path.is_file() or not path.stat().st_size:
-            raise FileNotFoundError(f"Brak pliku: {path.name}. Sprawdź ustawienia modelu i nagranie.")
+            raise FileNotFoundError(
+                f"Missing file: {path.name}. Check the model settings and recording." if english_ui else
+                f"Brak pliku: {path.name}. Sprawdź ustawienia modelu i nagranie."
+            )
     if job["language"] not in ("pl", "en") or audio.suffix.lower() != ".wav":
-        raise ValueError("Nieprawidłowe nagranie lub język.")
+        raise ValueError("Invalid audio or language." if english_ui else "Nieprawidłowe nagranie lub język.")
     if model is None or current != folder:
         import onnxruntime
         onnxruntime.disable_telemetry_events()
@@ -44,20 +51,21 @@ def transcribe(job):
         from faster_whisper import WhisperModel
 
         if not ctranslate2.get_cuda_device_count():
-            raise RuntimeError("Brak dostępnego urządzenia CUDA.")
+            raise RuntimeError("No CUDA device available." if english_ui else "Brak dostępnego urządzenia CUDA.")
         model = None
         model = WhisperModel(str(folder), device="cuda", device_index=0, compute_type="float16",
                              local_files_only=True, cpu_threads=2)
         current = folder
     if model.model.device != "cuda":
-        raise RuntimeError("Silnik nie używa CUDA.")
+        raise RuntimeError("The engine is not using CUDA." if english_ui else "Silnik nie używa CUDA.")
     loaded = time.monotonic()
     # Rejestrator WASAPI zapisuje dokładnie format wejściowy Whispera.
     import wave
     import numpy as np
     with wave.open(str(audio), "rb") as source:
         if (source.getframerate(), source.getnchannels(), source.getsampwidth()) != (16000, 1, 2):
-            raise ValueError("Oczekiwano WAV PCM 16 kHz, mono, 16 bitów.")
+            raise ValueError("Expected 16 kHz mono 16-bit PCM WAV." if english_ui else
+                             "Oczekiwano WAV PCM 16 kHz, mono, 16 bitów.")
         samples = np.frombuffer(source.readframes(source.getnframes()), dtype="<i2").astype(np.float32)
     samples *= 1 / 32768
     segments, info = model.transcribe(

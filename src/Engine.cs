@@ -23,19 +23,19 @@ internal sealed class Engine : IDisposable
     {
         timer.Stop();
         if (!Settings.ValidModel(s.Model))
-            throw new InvalidDataException("Wybierz w ustawieniach lokalny model Faster Whisper (CTranslate2).");
+            throw new InvalidDataException(s.Text.ModelRequired);
         if (worker == null || worker.HasExited)
         {
             Release();
-            Start();
+            Start(s.Text);
         }
         var process = worker!;
-        string request = JsonSerializer.Serialize(new { model = s.Model, wav, language = s.Language, prompt = s.Prompt });
+        string request = JsonSerializer.Serialize(new { model = s.Model, wav, language = s.Language, uiLanguage = s.UiLanguage, prompt = s.Prompt });
         await process.StandardInput.WriteLineAsync(request);
         string? response = await process.StandardOutput.ReadLineAsync();
         if (worker != process) throw new OperationCanceledException();
         if (response == null)
-            throw new InvalidOperationException("Silnik zakończył pracę. Sprawdź biblioteki CUDA i wolną pamięć GPU.");
+            throw new InvalidOperationException(s.Text.EngineStopped);
         using var doc = JsonDocument.Parse(response);
         var root = doc.RootElement;
         if (root.TryGetProperty("error", out var error)) throw new InvalidOperationException(error.GetString());
@@ -45,11 +45,11 @@ internal sealed class Engine : IDisposable
         return text;
     }
 
-    void Start()
+    void Start(Strings labels)
     {
         var dir = AppContext.BaseDirectory;
         string python = Path.GetFullPath(Path.Combine(dir, @"..\runtime\python.exe"));
-        if (!File.Exists(python)) throw new FileNotFoundException("Brak środowiska Dyktuj. Uruchom Install.ps1.");
+        if (!File.Exists(python)) throw new FileNotFoundException(labels.RuntimeMissing);
         var utf8 = new UTF8Encoding(false);
         var start = new ProcessStartInfo(python)
         {
@@ -63,7 +63,7 @@ internal sealed class Engine : IDisposable
         var limits = new Limits { Flags = 0x2000 };
         if (job.IsInvalid || !SetInformationJobObject(job, 9, ref limits, (uint)Marshal.SizeOf<Limits>()))
             throw new Win32Exception();
-        worker = Process.Start(start) ?? throw new InvalidOperationException("Nie można uruchomić silnika.");
+        worker = Process.Start(start) ?? throw new InvalidOperationException(labels.EngineFailed);
         if (!AssignProcessToJobObject(job, worker.Handle))
         {
             var ex = new Win32Exception();
